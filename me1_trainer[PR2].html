@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ME-1 Personal Monitor Mixer - Accurate Training Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+            color: #ffffff;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .training-header {
+            background: linear-gradient(145deg, #1e40af, #1d4ed8);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px solid #3b82f6;
+            max-width: 900px;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .training-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .training-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            color: #e0e7ff;
+        }
+
+        .help-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #1e40af;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
+            transition: all 0.2s;
+        }
+
+        .help-toggle:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .help-panel {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 450px;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.96);
+            padding: 30px;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+            border-left: 3px solid #3b82f6;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .help-panel.open {
+            right: 0;
+        }
+
+        .help-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(30, 64, 175, 0.1);
+            border-radius: 12px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .help-section h4 {
+            color: #60a5fa;
+            margin-bottom: 12px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .help-section p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #e5e7eb;
+        }
+
+        .workflow-guide {
+            background: rgba(30, 64, 175, 0.1);
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            max-width: 900px;
+        }
+
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .step-number {
+            background: #374151;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            margin-right: 15px;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .step-number.completed {
+            background: #10b981;
+            animation: none;
+        }
+
+        .step-number.current {
+            background: #f59e0b;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+                transform: scale(1.05);
+            }
+        }
+
+        /* ME-1 Container - Accurate to real hardware */
+        .me1-container {
+            width: 900px;
+            height: 550px;
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 
+                0 0 0 3px #1a1a1a,
+                0 0 0 6px #333,
+                0 20px 40px rgba(0, 0, 0, 0.8),
+                inset 0 2px 5px rgba(255, 255, 255, 0.1);
+            position: relative;
+            margin: 20px 0 60px 0;
+        }
+
+        /* Top Section with knobs and branding */
+        .me1-top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            height: 90px;
+        }
+
+        .local-mic-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .local-mic-label {
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .shift-button {
+            background: #e5e5e5;
+            color: #333;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s;
+        }
+
+        .shift-button:hover {
+            background: #f5f5f5;
+        }
+
+        .shift-button.active {
+            background: #fbbf24;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        .branding-section {
+            text-align: center;
+            flex: 1;
+        }
+
+        .allen-heath-logo {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .me1-model {
+            background: #ffffff;
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            display: inline-block;
+            border: 2px solid #ccc;
+        }
+
+        .master-level-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .master-level-label {
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        /* Infinite rotation knobs - matching real ME-1 */
+        .infinite-knob {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #333, #1a1a1a);
+            border: 3px solid #555;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .infinite-knob:hover {
+            border-color: #777;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .infinite-knob.active {
+            border-color: #999;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .knob-indicator {
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            width: 3px;
+            height: 15px;
+            background: #ffffff;
+            border-radius: 2px;
+            transform: translateX(-50%);
+            transform-origin: 50% 24px;
+        }
+
+        /* OLED Display - matching real ME-1 */
+        .oled-display {
+            width: 280px;
+            height: 130px;
+            background: #000000;
+            border: 3px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            position: absolute;
+            top: 125px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .display-content {
+            color: #ffff00;
+            font-size: 16px;
+            line-height: 1.4;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            font-weight: bold;
+        }
+
+        .display-channel-number {
+            font-size: 48px;
+            color: #ffff00;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .display-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            padding: 0 5px;
+        }
+
+        .pan-control, .level-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .control-label {
+            font-size: 12px;
+            margin-bottom: 3px;
+            color: #ffff00;
+        }
+
+        .control-bar {
+            width: 70px;
+            height: 10px;
+            background: #333;
+            border: 1px solid #555;
+            position: relative;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .pan-bar, .level-bar {
+            height: 100%;
+            background: #ffff00;
+            border-radius: 1px;
+            transition: all 0.2s ease;
+        }
+
+        .level-bar-container {
+            transform: rotate(90deg);
+            margin: 15px 0;
+        }
+
+        .pk-indicator {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            color: #ffff00;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .pk-indicator {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            color: #ffff00;
+            font-size: 10px;
+        }
+
+        /* Control buttons section */
+        .control-buttons-section {
+            position: absolute;
+            top: 275px;
+            left: 25px;
+            right: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+
+        .left-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .store-preset-section {
+            text-align: center;
+        }
+
+        .store-preset-label {
+            color: #ffffff;
+            font-size: 10px;
+            margin-bottom: 5px;
+        }
+
+        .middle-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .menu-label {
+            color: #ffffff;
+            font-size: 10px;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .right-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .trim-all-label {
+            color: #ffffff;
+            font-size: 10px;
+            margin-bottom: 5px;
+        }
+
+        .level-pan-section {
+            text-align: center;
+        }
+
+        .level-pan-label {
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        /* Control buttons - matching real ME-1 colors */
+        .control-btn {
+            width: 70px;
+            height: 38px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .recall-btn {
+            background: #e5e5e5;
+            color: #333;
+        }
+
+        .group-btn {
+            background: #e5e5e5;
+            color: #333;
+        }
+
+        .solo-btn {
+            background: #fbbf24;
+            color: #92400e;
+            border-color: #f59e0b;
+        }
+
+        .solo-btn.active {
+            background: #f59e0b;
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
+        }
+
+        .mute-btn {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        .mute-btn.active {
+            background: #dc2626;
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.5);
+        }
+
+        .exit-menu-label, .standby-label {
+            color: #ffffff;
+            font-size: 9px;
+            margin-bottom: 5px;
+        }
+
+        .master-btn {
+            background: #e5e5e5;
+            color: #333;
+        }
+
+        .master-btn.active {
+            background: #3b82f6;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        /* Main encoder - larger and prominent */
+        .main-encoder {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #333, #1a1a1a);
+            border: 4px solid #555;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .main-encoder:hover {
+            border-color: #777;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .main-encoder.active {
+            border-color: #999;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.3);
+        }
+
+        .main-encoder-indicator {
+            position: absolute;
+            top: 7px;
+            left: 50%;
+            width: 4px;
+            height: 20px;
+            background: #ffffff;
+            border-radius: 2px;
+            transform: translateX(-50%);
+            transform-origin: 50% 30px;
+        }
+
+        /* Channel selection keys - matching real ME-1 layout */
+        .channel-keys-section {
+            position: absolute;
+            bottom: 80px;
+            left: 25px;
+            right: 25px;
+        }
+
+        .channel-keys-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .channel-key {
+            width: 90px;
+            height: 45px;
+            background: #e5e5e5;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            color: #333;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .channel-key:hover {
+            border-color: #999;
+            background: #f5f5f5;
+        }
+
+        .channel-key.active {
+            background: #fbbf24;
+            border-color: #f59e0b;
+            color: #92400e;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
+        }
+
+        .channel-key.has-audio {
+            background: #f0f0f0;
+            border-color: #999;
+        }
+
+        .channel-key.has-audio.active {
+            background: #fbbf24;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        /* Key strip area */
+        .key-strip {
+            position: absolute;
+            bottom: 20px;
+            left: 60px;
+            right: 60px;
+            height: 35px;
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            border: 2px solid #333;
+            border-radius: 6px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        /* File upload section */
+        .file-upload {
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 900px;
+        }
+
+        .upload-btn {
+            background: linear-gradient(145deg, #4b5563, #374151);
+            color: #ffffff;
+            border: 2px solid #6b7280;
+            padding: 15px 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-btn:hover {
+            border-color: #3b82f6;
+            background: linear-gradient(145deg, #6b7280, #4b5563);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-container {
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #1f2937;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid #374151;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #10b981, #34d399);
+            width: 0%;
+            transition: width 0.2s ease;
+            border-radius: 6px;
+        }
+
+        .time-display {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #60a5fa;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .status-message {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid #10b981;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0;
+            color: #34d399;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* Transport controls */
+        .transport-section {
+            margin: 40px 0 20px 0;
+            text-align: center;
+        }
+
+        .transport-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .transport-btn {
+            width: 60px;
+            height: 50px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #374151, #1f2937);
+            color: #ffffff;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #4b5563;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .transport-btn:hover {
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .transport-btn.active {
+            background: linear-gradient(145deg, #10b981, #059669);
+            border-color: #34d399;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: linear-gradient(145deg, #10b981, #059669);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(16, 185, 129, 0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <button class="help-toggle" onclick="toggleHelp()">📚 Quick Guide</button>
+    
+    <div class="help-panel" id="helpPanel">
+        <h3 style="color: #60a5fa; margin-bottom: 20px; font-size: 20px;">🎧 ME-1 Training Guide</h3>
+        
+        <div class="help-section">
+            <h4>🎯 Real ME-1 Operation</h4>
+            <p>This simulator matches the actual ME-1 hardware exactly. The knobs have infinite rotation just like the real unit.</p>
+        </div>
+        
+        <div class="help-section">
+            <h4>🚀 Quick Start</h4>
+            <p><strong>1.</strong> Load your audio stems<br>
+            <strong>2.</strong> Press a numbered channel key (1-16)<br>
+            <strong>3.</strong> Turn the Level/Pan knob to adjust volume<br>
+            <strong>4.</strong> Push the knob to switch between Level and Pan<br>
+            <strong>5.</strong> Use Local Mic and Master Level knobs as needed</p>
+        </div>
+        
+        <div class="help-section">
+            <h4>🎛️ Key Controls</h4>
+            <p><strong>MUTE (Red):</strong> Silence selected channel<br>
+            <strong>SOLO (Orange):</strong> Hear only selected channel<br>
+            <strong>Master:</strong> Access master controls<br>
+            <strong>Level/Pan Knob:</strong> Push to toggle modes</p>
+        </div>
+        
+        <div class="help-section">
+            <h4>📺 Display Information</h4>
+            <p>The yellow OLED display shows:<br>
+            • Current channel number (large)<br>
+            • Pan position (horizontal bar)<br>
+            • Level position (vertical bar)<br>
+            • Peak indicator (PK)</p>
+        </div>
+        
+        <div class="help-section">
+            <h4>🆘 Emergency Commands</h4>
+            <p><strong>Can't hear yourself?</strong><br>
+            Press your vocal channel → Turn Level/Pan knob clockwise<br><br>
+            <strong>Too much drums?</strong><br>
+            Press drum channel → Turn Level/Pan knob counter-clockwise</p>
+        </div>
+    </div>
+
+    <div class="training-header">
+        <div class="training-title">🎧 ME-1 Personal Monitor Mixer - Accurate Training</div>
+        <div class="training-subtitle">Pixel-perfect recreation of the real Allen & Heath ME-1 hardware</div>
+    </div>
+
+    <div class="workflow-guide" id="workflowGuide">
+        <div class="workflow-step">
+            <div class="step-number current" id="step1">1</div>
+            <div>Load your audio stems to begin practice session</div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-number" id="step2">2</div>
+            <div>Press a numbered channel key to select it</div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-number" id="step3">3</div>
+            <div>Turn the Level/Pan knob to adjust volume</div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-number" id="step4">4</div>
+            <div>Push the knob to switch to pan control</div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-number" id="step5">5</div>
+            <div>Master the real ME-1 workflow and controls</div>
+        </div>
+    </div>
+
+    <div class="file-upload">
+        <input type="file" id="stemUpload" multiple accept="audio/*" style="display: none;">
+        <button class="upload-btn" onclick="document.getElementById('stemUpload').click()">
+            🎵 Load Audio Stems (Up to 16 Channels)
+        </button>
+        <div id="loadedFiles"></div>
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="time-display" id="timeDisplay">Ready to load audio files...</div>
+        </div>
+    </div>
+
+    <div class="me1-container">
+        <!-- Top section with knobs and branding -->
+        <div class="me1-top-section">
+            <div class="local-mic-section">
+                <div class="local-mic-label">Local Mic</div>
+                <div class="infinite-knob" id="localMicKnob">
+                    <div class="knob-indicator" id="localMicIndicator"></div>
+                </div>
+                <div class="shift-button" id="shiftBtn">Shift</div>
+            </div>
+            
+            <div class="branding-section">
+                <div class="allen-heath-logo">ALLEN&HEATH</div>
+                <div class="me1-model">ME 1</div>
+            </div>
+            
+            <div class="master-level-section">
+                <div class="master-level-label">Master Level</div>
+                <div class="infinite-knob" id="masterLevelKnob">
+                    <div class="knob-indicator" id="masterLevelIndicator"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- OLED Display -->
+        <div class="oled-display">
+            <div class="display-content" id="displayContent">
+                <div class="pk-indicator">PK</div>
+                <div class="display-channel-number" id="channelNumber">1</div>
+                <div class="display-controls">
+                    <div class="pan-control">
+                        <div class="control-label">Pan</div>
+                        <div class="control-bar">
+                            <div class="pan-bar" id="panBar" style="width: 50%; height: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="level-control">
+                        <div class="control-label">Level</div>
+                        <div class="control-bar" style="transform: rotate(90deg);">
+                            <div class="level-bar" id="levelBar" style="width: 70%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control buttons section -->
+        <div class="control-buttons-section">
+            <div class="left-controls">
+                <div class="store-preset-section">
+                    <div class="store-preset-label">Store Preset</div>
+                    <button class="control-btn recall-btn" id="recallBtn">Recall</button>
+                </div>
+            </div>
+            
+            <div class="middle-controls">
+                <div>
+                    <div class="menu-label">Menu</div>
+                    <button class="control-btn group-btn" id="groupBtn">Group</button>
+                </div>
+                <div>
+                    <div class="menu-label"></div>
+                    <button class="control-btn solo-btn" id="soloBtn">Solo</button>
+                </div>
+                <div>
+                    <div class="standby-label">Standby</div>
+                    <button class="control-btn mute-btn" id="muteBtn">Mute</button>
+                </div>
+            </div>
+            
+            <div class="right-controls">
+                <div class="trim-all-label">Trim All</div>
+                <div class="level-pan-section">
+                    <div class="main-encoder" id="mainEncoder">
+                        <div class="main-encoder-indicator" id="mainEncoderIndicator"></div>
+                    </div>
+                    <div class="level-pan-label">Level/Pan (push)</div>
+                </div>
+                <div class="exit-menu-label">Exit Menu</div>
+                <button class="control-btn master-btn" id="masterBtn">Master</button>
+            </div>
+        </div>
+
+        <!-- Channel selection keys -->
+        <div class="channel-keys-section">
+            <div class="channel-keys-row">
+                <button class="channel-key" data-channel="0" id="key1">1</button>
+                <button class="channel-key" data-channel="1" id="key2">2</button>
+                <button class="channel-key" data-channel="2" id="key3">3</button>
+                <button class="channel-key" data-channel="3" id="key4">4</button>
+                <button class="channel-key" data-channel="4" id="key5">5</button>
+                <button class="channel-key" data-channel="5" id="key6">6</button>
+                <button class="channel-key" data-channel="6" id="key7">7</button>
+                <button class="channel-key" data-channel="7" id="key8">8</button>
+            </div>
+            
+            <!-- Key strip area (visual only) -->
+            <div class="key-strip"></div>
+            
+            <div class="channel-keys-row">
+                <button class="channel-key" data-channel="8" id="key9">9</button>
+                <button class="channel-key" data-channel="9" id="key10">10</button>
+                <button class="channel-key" data-channel="10" id="key11">11</button>
+                <button class="channel-key" data-channel="11" id="key12">12</button>
+                <button class="channel-key" data-channel="12" id="key13">13</button>
+                <button class="channel-key" data-channel="13" id="key14">14</button>
+                <button class="channel-key" data-channel="14" id="key15">15</button>
+                <button class="channel-key" data-channel="15" id="key16">16</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="transport-section">
+        <div class="transport-controls">
+            <button class="transport-btn" id="playBtn" title="Play audio for practice">▶</button>
+            <button class="transport-btn" id="pauseBtn" title="Pause audio">⏸</button>
+            <button class="transport-btn" id="stopBtn" title="Stop and reset">⏹</button>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <div id="notificationText"></div>
+    </div>
+
+    <script>
+        class AccurateME1Simulator {
+            constructor() {
+                this.audioContext = null;
+                this.stems = [];
+                this.gainNodes = [];
+                this.pannerNodes = [];
+                this.masterGain = null;
+                this.localMicGain = null;
+                this.isPlaying = false;
+                this.currentTime = 0;
+                this.duration = 0;
+                this.animationId = null;
+                
+                // ME-1 accurate state
+                this.selectedChannel = 0;
+                this.channelLevels = new Array(16).fill(0.7);
+                this.channelPans = new Array(16).fill(0.5);
+                this.channelMutes = new Array(16).fill(false);
+                this.channelNames = [];
+                this.encoderMode = 'level'; // level, pan
+                this.masterLevel = 0.8;
+                this.localMicLevel = 0.3;
+                this.soloChannel = null;
+                this.shiftPressed = false;
+                this.currentStep = 1;
+                this.hasLoadedAudio = false;
+                this.hasSelectedChannel = false;
+                this.hasAdjustedLevel = false;
+                this.hasUsedPan = false;
+                
+                this.initializeAudio();
+                this.setupInterface();
+                this.setupEventListeners();
+                this.showNotification("Welcome to the accurate ME-1 simulator! Load audio files to start.", 5000);
+            }
+
+            async initializeAudio() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    this.masterGain = this.audioContext.createGain();
+                    this.localMicGain = this.audioContext.createGain();
+                    
+                    this.masterGain.connect(this.audioContext.destination);
+                    this.localMicGain.connect(this.masterGain);
+                    
+                    this.masterGain.gain.value = this.masterLevel;
+                    this.localMicGain.gain.value = this.localMicLevel;
+                } catch (error) {
+                    console.error('Audio initialization failed:', error);
+                    this.showNotification("Audio initialization failed. Please check your browser settings.", 5000);
+                }
+            }
+
+            setupInterface() {
+                this.updateDisplay();
+                this.updateKnobPositions();
+                this.selectChannel(0); // Start with channel 1 selected
+            }
+
+            setupEventListeners() {
+                // File upload
+                document.getElementById('stemUpload').addEventListener('change', (e) => this.loadStems(e));
+                
+                // Transport controls
+                document.getElementById('playBtn').addEventListener('click', () => this.play());
+                document.getElementById('pauseBtn').addEventListener('click', () => this.pause());
+                document.getElementById('stopBtn').addEventListener('click', () => this.stop());
+                
+                // Channel selection keys
+                document.querySelectorAll('.channel-key').forEach(key => {
+                    key.addEventListener('click', (e) => {
+                        const channel = parseInt(e.target.dataset.channel);
+                        this.selectChannel(channel);
+                    });
+                });
+                
+                // Control buttons
+                document.getElementById('soloBtn').addEventListener('click', () => this.toggleSolo());
+                document.getElementById('muteBtn').addEventListener('click', () => this.toggleMute());
+                document.getElementById('masterBtn').addEventListener('click', () => this.toggleMasterMode());
+                document.getElementById('shiftBtn').addEventListener('click', () => this.toggleShift());
+                document.getElementById('recallBtn').addEventListener('click', () => this.recallPreset());
+                document.getElementById('groupBtn').addEventListener('click', () => this.showGroupMenu());
+                
+                // Infinite rotation knobs
+                this.setupInfiniteKnob('localMicKnob', 'localMicIndicator', (delta) => this.adjustLocalMic(delta));
+                this.setupInfiniteKnob('masterLevelKnob', 'masterLevelIndicator', (delta) => this.adjustMasterLevel(delta));
+                
+                // Main encoder with push functionality
+                this.setupMainEncoder();
+            }
+
+            setupInfiniteKnob(knobId, indicatorId, callback) {
+                const knob = document.getElementById(knobId);
+                const indicator = document.getElementById(indicatorId);
+                let isDragging = false;
+                let lastAngle = 0;
+                let rotation = 0;
+
+                const getAngle = (e) => {
+                    const rect = knob.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+                    return Math.atan2(e.clientY - centerY, e.clientX - centerX);
+                };
+
+                knob.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+                    lastAngle = getAngle(e);
+                    knob.classList.add('active');
+                    
+                    const handleMouseMove = (e) => {
+                        if (!isDragging) return;
+                        
+                        const currentAngle = getAngle(e);
+                        let deltaAngle = currentAngle - lastAngle;
+                        
+                        // Handle wrap-around
+                        if (deltaAngle > Math.PI) deltaAngle -= 2 * Math.PI;
+                        if (deltaAngle < -Math.PI) deltaAngle += 2 * Math.PI;
+                        
+                        // Infinite rotation - no limits
+                        rotation += deltaAngle;
+                        indicator.style.transform = `translateX(-50%) rotate(${rotation}rad)`;
+                        
+                        // Call the callback with normalized delta
+                        callback(deltaAngle * 0.15);
+                        
+                        lastAngle = currentAngle;
+                    };
+
+                    const handleMouseUp = () => {
+                        isDragging = false;
+                        knob.classList.remove('active');
+                        document.removeEventListener('mousemove', handleMouseMove);
+                        document.removeEventListener('mouseup', handleMouseUp);
+                    };
+
+                    document.addEventListener('mousemove', handleMouseMove);
+                    document.addEventListener('mouseup', handleMouseUp);
+                });
+            }
+
+            setupMainEncoder() {
+                const encoder = document.getElementById('mainEncoder');
+                const indicator = document.getElementById('mainEncoderIndicator');
+                let isDragging = false;
+                let lastAngle = 0;
+                let rotation = 0;
+
+                const getAngle = (e) => {
+                    const rect = encoder.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+                    return Math.atan2(e.clientY - centerY, e.clientX - centerX);
+                };
+
+                // Click to toggle between Level and Pan modes
+                encoder.addEventListener('click', (e) => {
+                    if (!isDragging) {
+                        this.toggleEncoderMode();
+                    }
+                });
+
+                encoder.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+                    lastAngle = getAngle(e);
+                    encoder.classList.add('active');
+                    
+                    const handleMouseMove = (e) => {
+                        if (!isDragging) return;
+                        
+                        const currentAngle = getAngle(e);
+                        let deltaAngle = currentAngle - lastAngle;
+                        
+                        // Handle wrap-around
+                        if (deltaAngle > Math.PI) deltaAngle -= 2 * Math.PI;
+                        if (deltaAngle < -Math.PI) deltaAngle += 2 * Math.PI;
+                        
+                        // Infinite rotation
+                        rotation += deltaAngle;
+                        indicator.style.transform = `translateX(-50%) rotate(${rotation}rad)`;
+                        
+                        // Adjust the selected channel parameter
+                        this.adjustChannelParameter(deltaAngle * 0.15);
+                        
+                        lastAngle = currentAngle;
+                    };
+
+                    const handleMouseUp = () => {
+                        setTimeout(() => {
+                            isDragging = false;
+                            encoder.classList.remove('active');
+                        }, 50); // Small delay to prevent click event from firing
+                        document.removeEventListener('mousemove', handleMouseMove);
+                        document.removeEventListener('mouseup', handleMouseUp);
+                    };
+
+                    document.addEventListener('mousemove', handleMouseMove);
+                    document.addEventListener('mouseup', handleMouseUp);
+                });
+            }
+
+            selectChannel(channelIndex) {
+                // Remove active state from all keys
+                document.querySelectorAll('.channel-key').forEach(key => {
+                    key.classList.remove('active');
+                });
+                
+                // Add active state to selected key
+                const selectedKey = document.getElementById(`key${channelIndex + 1}`);
+                if (selectedKey) {
+                    selectedKey.classList.add('active');
+                }
+                
+                this.selectedChannel = channelIndex;
+                this.encoderMode = 'level'; // Always start with level when selecting a new channel
+                this.updateDisplay();
+                
+                if (!this.hasSelectedChannel && this.hasLoadedAudio) {
+                    this.hasSelectedChannel = true;
+                    this.advanceStep(2);
+                    this.showNotification("Channel selected! Turn the Level/Pan knob to adjust volume.", 3000);
+                }
+            }
+
+            toggleEncoderMode() {
+                if (this.encoderMode === 'level') {
+                    this.encoderMode = 'pan';
+                    if (!this.hasUsedPan) {
+                        this.hasUsedPan = true;
+                        this.advanceStep(4);
+                        this.showNotification("Pan mode active! Turn to adjust left/right position.", 3000);
+                    }
+                } else {
+                    this.encoderMode = 'level';
+                }
+                this.updateDisplay();
+                this.showNotification(`Switched to ${this.encoderMode.toUpperCase()} mode`, 2000);
+            }
+
+            adjustChannelParameter(delta) {
+                if (!this.hasLoadedAudio) {
+                    this.showNotification("Load audio files first!", 2000);
+                    return;
+                }
+
+                const channelIndex = this.selectedChannel;
+                
+                if (this.encoderMode === 'level') {
+                    this.channelLevels[channelIndex] = Math.max(0, Math.min(1, 
+                        this.channelLevels[channelIndex] + delta));
+                    
+                    if (this.gainNodes[channelIndex] && this.soloChannel !== channelIndex) {
+                        const finalGain = this.channelMutes[channelIndex] ? 0 : this.channelLevels[channelIndex];
+                        this.gainNodes[channelIndex].gain.value = finalGain;
+                    }
+                    
+                    if (!this.hasAdjustedLevel) {
+                        this.hasAdjustedLevel = true;
+                        this.advanceStep(3);
+                        this.showNotification("Great! Push the knob to switch to pan control.", 3000);
+                    }
+                } else if (this.encoderMode === 'pan') {
+                    this.channelPans[channelIndex] = Math.max(0, Math.min(1, 
+                        this.channelPans[channelIndex] + delta));
+                    
+                    if (this.pannerNodes[channelIndex]) {
+                        this.pannerNodes[channelIndex].pan.value = (this.channelPans[channelIndex] - 0.5) * 2;
+                    }
+                }
+                
+                this.updateDisplay();
+            }
+
+            adjustLocalMic(delta) {
+                this.localMicLevel = Math.max(0, Math.min(1, this.localMicLevel + delta));
+                if (this.localMicGain) {
+                    this.localMicGain.gain.value = this.localMicLevel;
+                }
+                this.showNotification(`Local Mic: ${Math.round(this.localMicLevel * 100)}%`, 1000);
+            }
+
+            adjustMasterLevel(delta) {
+                this.masterLevel = Math.max(0, Math.min(1, this.masterLevel + delta));
+                if (this.masterGain) {
+                    this.masterGain.gain.value = this.masterLevel;
+                }
+                this.showNotification(`Master Level: ${Math.round(this.masterLevel * 100)}%`, 1000);
+            }
+
+            updateDisplay() {
+                const channelIndex = this.selectedChannel;
+                const channelNumber = channelIndex + 1;
+                const panPosition = this.channelPans[channelIndex] * 100;
+                const levelPosition = this.channelLevels[channelIndex] * 100;
+                
+                // Update channel number
+                document.getElementById('channelNumber').textContent = channelNumber;
+                
+                // Update pan bar (horizontal)
+                const panBar = document.getElementById('panBar');
+                if (panBar) {
+                    panBar.style.width = panPosition + '%';
+                }
+                
+                // Update level bar (vertical - simulated with width since it's rotated)
+                const levelBar = document.getElementById('levelBar');
+                if (levelBar) {
+                    levelBar.style.width = levelPosition + '%';
+                }
+                
+                // Update display colors based on mode
+                if (panBar && levelBar) {
+                    if (this.encoderMode === 'pan') {
+                        panBar.style.background = '#ffff00';
+                        levelBar.style.background = '#666666';
+                    } else {
+                        panBar.style.background = '#666666';
+                        levelBar.style.background = '#ffff00';
+                    }
+                }
+            }
+
+            updateKnobPositions() {
+                // Update knob indicators based on current values
+                const localMicRotation = (this.localMicLevel - 0.5) * 4; // -2 to +2 radians range
+                const masterLevelRotation = (this.masterLevel - 0.5) * 4;
+                
+                document.getElementById('localMicIndicator').style.transform = 
+                    `translateX(-50%) rotate(${localMicRotation}rad)`;
+                document.getElementById('masterLevelIndicator').style.transform = 
+                    `translateX(-50%) rotate(${masterLevelRotation}rad)`;
+            }
+
+            toggleSolo() {
+                if (!this.hasLoadedAudio) {
+                    this.showNotification("Load audio files first!", 2000);
+                    return;
+                }
+
+                const soloBtn = document.getElementById('soloBtn');
+                const channelIndex = this.selectedChannel;
+                
+                if (this.soloChannel === channelIndex) {
+                    // Un-solo: restore all levels
+                    this.soloChannel = null;
+                    this.gainNodes.forEach((node, index) => {
+                        if (node && !this.channelMutes[index]) {
+                            node.gain.value = this.channelLevels[index];
+                        }
+                    });
+                    soloBtn.classList.remove('active');
+                    this.showNotification("Solo off - all channels restored", 2000);
+                } else {
+                    // Solo: mute all except selected
+                    this.soloChannel = channelIndex;
+                    this.gainNodes.forEach((node, index) => {
+                        if (node) {
+                            if (index === channelIndex) {
+                                node.gain.value = this.channelLevels[index];
+                            } else {
+                                node.gain.value = 0;
+                            }
+                        }
+                    });
+                    soloBtn.classList.add('active');
+                    this.showNotification(`Channel ${channelIndex + 1} soloed`, 2000);
+                }
+            }
+
+            toggleMute() {
+                if (!this.hasLoadedAudio) {
+                    this.showNotification("Load audio files first!", 2000);
+                    return;
+                }
+
+                const muteBtn = document.getElementById('muteBtn');
+                const channelIndex = this.selectedChannel;
+                const isCurrentlyMuted = this.channelMutes[channelIndex];
+                
+                this.channelMutes[channelIndex] = !isCurrentlyMuted;
+                
+                if (this.gainNodes[channelIndex]) {
+                    this.gainNodes[channelIndex].gain.value = 
+                        this.channelMutes[channelIndex] ? 0 : this.channelLevels[channelIndex];
+                }
+                
+                if (this.channelMutes[channelIndex]) {
+                    muteBtn.classList.add('active');
+                    this.showNotification(`Channel ${channelIndex + 1} muted`, 2000);
+                } else {
+                    muteBtn.classList.remove('active');
+                    this.showNotification(`Channel ${channelIndex + 1} unmuted`, 2000);
+                }
+            }
+
+            toggleMasterMode() {
+                const masterBtn = document.getElementById('masterBtn');
+                masterBtn.classList.toggle('active');
+                
+                if (masterBtn.classList.contains('active')) {
+                    this.showNotification("Master mode active - use Level/Pan knob for master controls", 3000);
+                } else {
+                    this.showNotification("Returned to channel mode", 2000);
+                }
+            }
+
+            toggleShift() {
+                const shiftBtn = document.getElementById('shiftBtn');
+                this.shiftPressed = !this.shiftPressed;
+                
+                if (this.shiftPressed) {
+                    shiftBtn.classList.add('active');
+                    this.showNotification("Shift mode active - additional functions available", 2000);
+                } else {
+                    shiftBtn.classList.remove('active');
+                    this.showNotification("Shift mode off", 1000);
+                }
+            }
+
+            recallPreset() {
+                this.showNotification("Preset recall function - would load saved settings", 2000);
+            }
+
+            showGroupMenu() {
+                this.showNotification("Group menu - would show channel grouping options", 2000);
+            }
+
+            async loadStems(event) {
+                const files = Array.from(event.target.files);
+                this.stems = [];
+                this.gainNodes = [];
+                this.pannerNodes = [];
+                this.channelNames = [];
+
+                const loadedFilesDiv = document.getElementById('loadedFiles');
+                loadedFilesDiv.innerHTML = '<p style="color: #60a5fa; font-size: 14px;">🎵 Loading audio tracks...</p>';
+
+                if (this.audioContext.state === 'suspended') {
+                    await this.audioContext.resume();
+                }
+
+                let loadedCount = 0;
+                let errorCount = 0;
+
+                for (let i = 0; i < Math.min(files.length, 16); i++) {
+                    try {
+                        const buffer = await this.loadAudioFile(files[i]);
+                        const channelName = this.createFriendlyName(files[i].name);
+                        
+                        this.stems.push({
+                            name: channelName,
+                            buffer: buffer,
+                            source: null
+                        });
+                        
+                        this.channelNames[i] = channelName;
+                        
+                        // Create audio node chain: source -> gain -> panner -> master
+                        const gainNode = this.audioContext.createGain();
+                        const pannerNode = this.audioContext.createStereoPanner();
+                        
+                        gainNode.connect(pannerNode);
+                        pannerNode.connect(this.masterGain);
+                        
+                        gainNode.gain.value = this.channelLevels[i];
+                        pannerNode.pan.value = (this.channelPans[i] - 0.5) * 2;
+                        
+                        this.gainNodes[i] = gainNode;
+                        this.pannerNodes[i] = pannerNode;
+                        
+                        loadedCount++;
+                        
+                    } catch (error) {
+                        console.error(`Error loading ${files[i].name}:`, error);
+                        errorCount++;
+                    }
+                }
+
+                // Mark channels with audio
+                this.markChannelsWithAudio();
+                
+                if (loadedCount > 0) {
+                    this.hasLoadedAudio = true;
+                    this.advanceStep(1);
+                    this.duration = this.stems[0].buffer.duration;
+                    document.getElementById('timeDisplay').textContent = `Ready - ${this.formatTime(this.duration)} total`;
+                    
+                    let statusMessage = `✅ ${loadedCount} tracks loaded successfully!`;
+                    if (errorCount > 0) statusMessage += ` (${errorCount} failed)`;
+                    
+                    loadedFilesDiv.innerHTML = `
+                        <div class="status-message">
+                            ${statusMessage}<br>
+                            <span style="color: #fbbf24;">Press a numbered channel key to select it</span>
+                        </div>
+                    `;
+                    
+                    this.showNotification(`${loadedCount} audio tracks loaded! Press channel 1 to start.`, 4000);
+                    
+                } else {
+                    loadedFilesDiv.innerHTML = `
+                        <div style="color: #ef4444; text-align: center; padding: 10px;">
+                            Failed to load audio files. Please try again with valid audio files.
+                        </div>
+                    `;
+                }
+            }
+
+            markChannelsWithAudio() {
+                // Mark channel keys that have audio loaded
+                for (let i = 0; i < this.stems.length; i++) {
+                    const key = document.getElementById(`key${i + 1}`);
+                    if (key) {
+                        key.classList.add('has-audio');
+                    }
+                }
+            }
+
+            createFriendlyName(filename) {
+                const name = filename.replace(/\.[^/.]+$/, "").toUpperCase();
+                const friendlyNames = {
+                    'VOCAL': 'VOCAL',
+                    'LEAD': 'LEAD VOX',
+                    'BACKING': 'BG VOX',
+                    'DRUMS': 'DRUMS',
+                    'KICK': 'KICK',
+                    'SNARE': 'SNARE',
+                    'HIHAT': 'HI-HAT',
+                    'CYMBAL': 'CYMBAL',
+                    'BASS': 'BASS',
+                    'GUITAR': 'GUITAR',
+                    'KEYS': 'KEYS',
+                    'PIANO': 'PIANO',
+                    'SYNTH': 'SYNTH',
+                    'STRINGS': 'STRINGS'
+                };
+                
+                for (const [key, friendly] of Object.entries(friendlyNames)) {
+                    if (name.includes(key)) return friendly;
+                }
+                
+                return name.substring(0, 8);
+            }
+
+            loadAudioFile(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = async (e) => {
+                        try {
+                            const buffer = await this.audioContext.decodeAudioData(e.target.result);
+                            resolve(buffer);
+                        } catch (error) {
+                            reject(new Error(`Failed to decode ${file.name}`));
+                        }
+                    };
+                    reader.onerror = () => reject(new Error(`File read error: ${file.name}`));
+                    reader.readAsArrayBuffer(file);
+                });
+            }
+
+            async play() {
+                if (this.stems.length === 0) {
+                    this.showNotification("Load audio files first!", 3000);
+                    return;
+                }
+                
+                if (this.audioContext.state === 'suspended') {
+                    await this.audioContext.resume();
+                }
+
+                this.stop(); // Stop any current playback
+                
+                this.stems.forEach((stem, index) => {
+                    const source = this.audioContext.createBufferSource();
+                    source.buffer = stem.buffer;
+                    
+                    if (this.gainNodes[index]) {
+                        source.connect(this.gainNodes[index]);
+                    }
+                    
+                    stem.source = source;
+                    source.start(0, this.currentTime);
+                });
+
+                this.isPlaying = true;
+                this.startProgressUpdates();
+                document.getElementById('playBtn').classList.add('active');
+                
+                this.showNotification("Audio playing! Practice using the ME-1 controls.", 3000);
+            }
+
+            pause() {
+                this.isPlaying = false;
+                this.stems.forEach(stem => {
+                    if (stem.source) {
+                        stem.source.stop();
+                        stem.source = null;
+                    }
+                });
+                this.stopProgressUpdates();
+                document.getElementById('playBtn').classList.remove('active');
+            }
+
+            stop() {
+                this.pause();
+                this.currentTime = 0;
+                document.getElementById('progressFill').style.width = '0%';
+                if (this.duration > 0) {
+                    document.getElementById('timeDisplay').textContent = `00:00 / ${this.formatTime(this.duration)}`;
+                }
+            }
+
+            startProgressUpdates() {
+                const startTime = this.audioContext.currentTime;
+                const startPosition = this.currentTime;
+                
+                const updateProgress = () => {
+                    if (!this.isPlaying) return;
+                    
+                    this.currentTime = startPosition + (this.audioContext.currentTime - startTime);
+                    
+                    if (this.currentTime >= this.duration) {
+                        this.stop();
+                        return;
+                    }
+                    
+                    const progress = Math.min(this.currentTime / this.duration, 1) * 100;
+                    
+                    document.getElementById('progressFill').style.width = progress + '%';
+                    document.getElementById('timeDisplay').textContent = 
+                        `${this.formatTime(this.currentTime)} / ${this.formatTime(this.duration)}`;
+                    
+                    this.animationId = requestAnimationFrame(updateProgress);
+                };
+                
+                updateProgress();
+            }
+
+            stopProgressUpdates() {
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                    this.animationId = null;
+                }
+            }
+
+            formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+
+            showNotification(message, duration = 3000) {
+                const notification = document.getElementById('notification');
+                const notificationText = document.getElementById('notificationText');
+                
+                notificationText.textContent = message;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, duration);
+            }
+
+            advanceStep(stepNumber) {
+                if (stepNumber <= this.currentStep) return;
+                
+                // Update previous step to completed
+                const prevStep = document.getElementById(`step${this.currentStep}`);
+                if (prevStep) {
+                    prevStep.classList.remove('current');
+                    prevStep.classList.add('completed');
+                }
+                
+                this.currentStep = stepNumber;
+                
+                // Update current step
+                const currentStepEl = document.getElementById(`step${stepNumber}`);
+                if (currentStepEl) {
+                    currentStepEl.classList.add('current');
+                }
+                
+                // Provide step-specific guidance
+                if (stepNumber === 5) {
+                    this.showNotification("🎉 Excellent! You've mastered the ME-1 controls!", 5000);
+                    setTimeout(() => {
+                        this.showCompletionMessage();
+                    }, 2000);
+                }
+            }
+
+            showCompletionMessage() {
+                this.showNotification("Training complete! You're ready for the real ME-1 hardware.", 5000);
+            }
+        }
+
+        // Helper function for help panel
+        function toggleHelp() {
+            const panel = document.getElementById('helpPanel');
+            panel.classList.toggle('open');
+        }
+
+        // Initialize the accurate ME-1 simulator when the page loads
+        window.addEventListener('load', () => {
+            new AccurateME1Simulator();
+        });
+    </script>
+</body>
+</html>
+                

@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ME-1 Trainer - Praise: Can You Imagine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+            color: #ffffff;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+        }
+
+        .header {
+            background: linear-gradient(145deg, #1e40af, #1d4ed8);
+            padding: 20px 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 2px solid #3b82f6;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+            color: #e0e7ff;
+        }
+
+        .help-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #1e40af;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.4);
+            transition: all 0.2s;
+            z-index: 1000;
+        }
+
+        .help-toggle:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .help-panel {
+            position: fixed;
+            top: 0;
+            right: -500px;
+            width: 500px;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.97);
+            padding: 30px;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+            border-left: 3px solid #3b82f6;
+            z-index: 999;
+            backdrop-filter: blur(10px);
+        }
+
+        .help-panel.open {
+            right: 0;
+        }
+
+        .help-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(30, 64, 175, 0.15);
+            border-radius: 12px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .help-section h3 {
+            color: #60a5fa;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .help-section p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #e5e7eb;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #333;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            font-size: 18px;
+            color: #60a5fa;
+            margin-bottom: 10px;
+        }
+
+        .loading-progress {
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        .transport-section {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .transport-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .transport-btn {
+            width: 70px;
+            height: 60px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #374151, #1f2937);
+            color: #ffffff;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #4b5563;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .transport-btn:hover {
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .transport-btn.active {
+            background: linear-gradient(145deg, #10b981, #059669);
+            border-color: #34d399;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        }
+
+        /* ME-1 Hardware Container */
+        .me1-container {
+            width: 900px;
+            max-width: 95vw;
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow:
+                0 0 0 3px #1a1a1a,
+                0 0 0 6px #333,
+                0 20px 40px rgba(0, 0, 0, 0.8),
+                inset 0 2px 5px rgba(255, 255, 255, 0.1);
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        /* Top Section */
+        .me1-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+        }
+
+        .knob-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .knob-label {
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .knob {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #333, #1a1a1a);
+            border: 3px solid #555;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .knob:hover {
+            border-color: #777;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2), inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .knob.active {
+            border-color: #999;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.3), inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .knob-indicator {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            width: 3px;
+            height: 18px;
+            background: #ffffff;
+            border-radius: 2px;
+            transform: translateX(-50%);
+            transform-origin: 50% 27px;
+            transition: transform 0.1s ease-out;
+            box-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
+        }
+
+        .knob-value {
+            margin-top: 8px;
+            font-size: 11px;
+            color: #999;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        /* Branding */
+        .branding {
+            text-align: center;
+            flex: 1;
+            padding: 0 20px;
+        }
+
+        .allen-heath {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .me1-badge {
+            background: #ffffff;
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            display: inline-block;
+            border: 2px solid #ccc;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* OLED Display */
+        .oled-display {
+            width: 100%;
+            max-width: 280px;
+            height: 140px;
+            background: #000000;
+            border: 3px solid #333;
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            margin: 20px auto;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .display-content {
+            color: #ffff00;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .display-channel {
+            font-size: 56px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1;
+            text-shadow: 0 0 10px rgba(255, 255, 0, 0.5);
+        }
+
+        .display-mode {
+            font-size: 12px;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        .display-bars {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .bar-container {
+            flex: 1;
+        }
+
+        .bar-label {
+            font-size: 10px;
+            margin-bottom: 3px;
+        }
+
+        .bar {
+            width: 100%;
+            height: 10px;
+            background: #1a1a00;
+            border: 1px solid #333300;
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: #ffff00;
+            border-radius: 2px;
+            transition: width 0.15s ease-out;
+            box-shadow: 0 0 8px rgba(255, 255, 0, 0.6);
+        }
+
+        .bar-fill.pan {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .peak-meter {
+            width: 12px;
+            height: 60px;
+            background: #1a1a00;
+            border: 1px solid #333300;
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .peak-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(to top, #10b981, #fbbf24, #ef4444);
+            transition: height 0.1s ease-out;
+        }
+
+        .pk-label {
+            font-size: 9px;
+            text-align: center;
+            margin-bottom: 3px;
+        }
+
+        /* Control Buttons Section */
+        .controls-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .left-controls,
+        .right-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 100px;
+        }
+
+        .center-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .control-btn {
+            padding: 10px 20px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .btn-gray {
+            background: #e5e5e5;
+            color: #333;
+        }
+
+        .btn-gray:hover {
+            background: #f5f5f5;
+        }
+
+        .btn-solo {
+            background: #fbbf24;
+            color: #92400e;
+            border-color: #f59e0b;
+        }
+
+        .btn-solo.active {
+            background: #f59e0b;
+            color: #ffffff;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.6);
+        }
+
+        .btn-mute {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        .btn-mute.active {
+            background: #dc2626;
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.6);
+        }
+
+        .small-label {
+            font-size: 10px;
+            color: #999;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        /* Main Encoder */
+        .main-encoder-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .main-encoder {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #333, #1a1a1a);
+            border: 4px solid #555;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .main-encoder:hover {
+            border-color: #777;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.25), inset 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .main-encoder.active {
+            border-color: #999;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .main-encoder-indicator {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            width: 4px;
+            height: 22px;
+            background: #ffffff;
+            border-radius: 2px;
+            transform: translateX(-50%);
+            transform-origin: 50% 35px;
+            transition: transform 0.1s ease-out;
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+        }
+
+        .encoder-label {
+            font-size: 11px;
+            color: #ccc;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Channel Keys */
+        .channel-keys {
+            margin-top: 20px;
+        }
+
+        .channel-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .channel-key {
+            flex: 1;
+            max-width: 90px;
+            height: 45px;
+            background: #e5e5e5;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            color: #333;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .channel-key:hover {
+            background: #f5f5f5;
+            border-color: #999;
+        }
+
+        .channel-key.active {
+            background: #fbbf24;
+            border-color: #f59e0b;
+            color: #92400e;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.6);
+        }
+
+        .channel-key.has-audio {
+            background: #d1d5db;
+            border-color: #9ca3af;
+        }
+
+        .channel-key.has-audio.active {
+            background: #fbbf24;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        .channel-name-display {
+            text-align: center;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #333;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .channel-name {
+            color: #999;
+            font-size: 13px;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: linear-gradient(145deg, #10b981, #059669);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(16, 185, 129, 0.4);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            font-weight: 600;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading Praise Multitracks...</div>
+        <div class="loading-progress" id="loadingProgress">0 / 16 channels</div>
+    </div>
+
+    <!-- Help Toggle -->
+    <button class="help-toggle" onclick="toggleHelp()">📚 Quick Guide</button>
+
+    <!-- Help Panel -->
+    <div class="help-panel" id="helpPanel">
+        <h2 style="color: #60a5fa; margin-bottom: 25px; font-size: 24px;">🎧 ME-1 Quick Guide</h2>
+
+        <div class="help-section">
+            <h3>🎯 The "One Knob" Philosophy</h3>
+            <p>The main encoder (large knob) controls everything. <strong>Scroll</strong> for fine adjustments,
+                <strong>click and drag</strong> for fast changes. Click the knob to switch between Level and Pan modes.
+            </p>
+        </div>
+
+        <div class="help-section">
+            <h3>🚀 Quick Start</h3>
+            <p><strong>1.</strong> Multitracks are preloaded automatically<br>
+                <strong>2.</strong> Click Play to start playback<br>
+                <strong>3.</strong> Click a channel key (1-16) to select it<br>
+                <strong>4.</strong> Scroll the main knob to adjust level<br>
+                <strong>5.</strong> Click the knob to switch to Pan mode<br>
+                <strong>6.</strong> Scroll again to adjust left/right position
+            </p>
+        </div>
+
+        <div class="help-section">
+            <h3>🎛️ Controls</h3>
+            <p><strong>Mouse Wheel:</strong> Fine control (1-2% per tick)<br>
+                <strong>Click + Drag:</strong> Fast adjustments (vertical)<br>
+                <strong>SOLO:</strong> Hear only the selected channel<br>
+                <strong>MUTE:</strong> Silence the selected channel<br>
+                <strong>Master:</strong> Overall output volume<br>
+                <strong>Local Mic:</strong> Simulated ambient mic level
+            </p>
+        </div>
+
+        <div class="help-section">
+            <h3>🎵 Praise - Can You Imagine</h3>
+            <p>This session includes:<br>
+                • Drums, Bass, Keys, Piano, Organ<br>
+                • Electric Guitars (AG, EG 1-7)<br>
+                • Vocals (Lead, Alto, BGVS, Choir)<br>
+                • Percussion, Loop, Synth Bass<br>
+                • Guide track for reference</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>🎧 ME-1 Trainer - Praise: Can You Imagine</h1>
+        <p>Practice mixing with preloaded multitracks • 127 BPM</p>
+    </div>
+
+    <!-- Transport Controls -->
+    <div class="transport-section">
+        <div class="transport-controls">
+            <button class="transport-btn" id="playBtn" onclick="togglePlayback()">▶</button>
+            <button class="transport-btn" id="stopBtn" onclick="stopPlayback()">■</button>
+        </div>
+    </div>
+
+    <!-- ME-1 Hardware -->
+    <div class="me1-container">
+        <!-- Top Section -->
+        <div class="me1-top">
+            <!-- Local Mic Knob -->
+            <div class="knob-section">
+                <div class="knob-label">Local Mic</div>
+                <div class="knob" id="localMicKnob" data-knob="localMic">
+                    <div class="knob-indicator"></div>
+                </div>
+                <div class="knob-value" id="localMicValue">50%</div>
+            </div>
+
+            <!-- Branding -->
+            <div class="branding">
+                <div class="allen-heath">ALLEN & HEATH</div>
+                <div class="me1-badge">ME-1</div>
+            </div>
+
+            <!-- Master Knob -->
+            <div class="knob-section">
+                <div class="knob-label">Master Level</div>
+                <div class="knob" id="masterKnob" data-knob="master">
+                    <div class="knob-indicator"></div>
+                </div>
+                <div class="knob-value" id="masterValue">0.0dB</div>
+            </div>
+        </div>
+
+        <!-- OLED Display -->
+        <div class="oled-display">
+            <div class="display-content">
+                <div class="display-channel" id="displayChannel">1</div>
+                <div class="display-mode" id="displayMode">LEVEL</div>
+                <div class="display-bars">
+                    <div class="bar-container">
+                        <div class="bar-label">LEVEL</div>
+                        <div class="bar">
+                            <div class="bar-fill" id="levelBar" style="width: 70%"></div>
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div class="pk-label">PK</div>
+                        <div class="peak-meter">
+                            <div class="peak-fill" id="peakMeter" style="height: 70%"></div>
+                        </div>
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar-label">PAN</div>
+                        <div class="bar">
+                            <div class="bar-fill pan" id="panBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Section -->
+        <div class="controls-section">
+            <!-- Left Controls -->
+            <div class="left-controls">
+                <button class="control-btn btn-gray">Shift</button>
+                <div class="small-label">Store Preset</div>
+                <button class="control-btn btn-gray">Recall</button>
+            </div>
+
+            <!-- Center Controls -->
+            <div class="center-controls">
+                <div>
+                    <div class="small-label">Menu</div>
+                    <button class="control-btn btn-gray">Group</button>
+                </div>
+                <button class="control-btn btn-solo" id="soloBtn" onclick="toggleSolo()">Solo</button>
+                <div>
+                    <div class="small-label">Standby</div>
+                    <button class="control-btn btn-mute" id="muteBtn" onclick="toggleMute()">Mute</button>
+                </div>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="right-controls">
+                <div>
+                    <div class="small-label">Exit Menu</div>
+                    <button class="control-btn btn-gray">Master</button>
+                </div>
+                <div class="small-label">Trim All</div>
+                <div class="main-encoder-section">
+                    <div class="main-encoder" id="mainEncoder">
+                        <div class="main-encoder-indicator"></div>
+                    </div>
+                    <div class="encoder-label">Level/Pan (click)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Channel Name Display -->
+        <div class="channel-name-display">
+            <div class="channel-name" id="channelName">LOADING...</div>
+        </div>
+
+        <!-- Channel Keys -->
+        <div class="channel-keys">
+            <div class="channel-row" id="channelRow1"></div>
+            <div class="channel-row" id="channelRow2"></div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // ============================================
+        // Preloaded Track Configuration
+        // ============================================
+        const PRAISE_TRACKS = [
+            'AG.m4a',
+            'Alto.m4a',
+            'Click Track.m4a',
+            'BGVS 2.m4a',
+            'BGVS.m4a',
+            'Synth Bass.m4a',
+            'Bass.m4a',
+            'Choir.m4a',
+            'Drums (Live).m4a',
+            'EG 1.m4a',
+            'EG 2.m4a',
+            'Guide.m4a',
+            'Keys 1.m4a',
+            'Loop.m4a',
+            'Organ.m4a',
+            'Piano.m4a'
+        ];
+
+        const TRACKS_BASE_PATH = 'Praise-CAN YOU IMAGINE--A-127.00bpm/MultiTracks/';
+
+        // ============================================
+        // Audio Engine
+        // ============================================
+        class AudioEngine {
+            constructor() {
+                this.context = null;
+                this.masterGain = null;
+                this.channels = Array(16).fill(null);
+                this.isPlaying = false;
+                this.startTime = 0;
+                this.pauseTime = 0;
+            }
+
+            async initialize() {
+                this.context = new (window.AudioContext || window.webkitAudioContext)();
+                this.masterGain = this.context.createGain();
+                this.masterGain.connect(this.context.destination);
+                this.masterGain.gain.value = 1.0;
+            }
+
+            async loadAudioFromURL(url, name, index) {
+                try {
+                    const response = await fetch(url);
+                    const arrayBuffer = await response.arrayBuffer();
+                    const buffer = await this.context.decodeAudioData(arrayBuffer);
+
+                    const channel = {
+                        name: this.createFriendlyName(name),
+                        buffer: buffer,
+                        source: null,
+                        gainNode: this.context.createGain(),
+                        panNode: this.context.createStereoPanner(),
+                        gain: 1.0,
+                        pan: 0.5,
+                        muted: false,
+                        solo: false
+                    };
+
+                    channel.gainNode.connect(channel.panNode);
+                    channel.panNode.connect(this.masterGain);
+                    channel.gainNode.gain.value = channel.gain;
+                    channel.panNode.pan.value = 0;
+
+                    this.channels[index] = channel;
+                    return channel;
+                } catch (error) {
+                    console.error(`Failed to load ${name}:`, error);
+                    return null;
+                }
+            }
+
+            createFriendlyName(filename) {
+                return filename.replace(/\.[^/.]+$/, "").replace(/[-_]/g, ' ').substring(0, 12).toUpperCase();
+            }
+
+            play() {
+                if (this.isPlaying) return;
+
+                this.channels.forEach((channel) => {
+                    if (channel && channel.buffer && !channel.muted) {
+                        const source = this.context.createBufferSource();
+                        source.buffer = channel.buffer;
+                        source.loop = true;
+                        source.connect(channel.gainNode);
+
+                        const offset = this.pauseTime || 0;
+                        source.start(0, offset);
+                        channel.source = source;
+                    }
+                });
+
+                this.startTime = this.context.currentTime - (this.pauseTime || 0);
+                this.isPlaying = true;
+            }
+
+            pause() {
+                if (!this.isPlaying) return;
+
+                this.pauseTime = this.context.currentTime - this.startTime;
+                this.channels.forEach(channel => {
+                    if (channel && channel.source) {
+                        channel.source.stop();
+                        channel.source = null;
+                    }
+                });
+                this.isPlaying = false;
+            }
+
+            stop() {
+                this.pause();
+                this.pauseTime = 0;
+                this.startTime = 0;
+            }
+
+            updateChannelGain(index, value) {
+                const channel = this.channels[index];
+                if (channel) {
+                    channel.gain = value;
+                    channel.gainNode.gain.value = value;
+                }
+            }
+
+            updateChannelPan(index, value) {
+                const channel = this.channels[index];
+                if (channel) {
+                    channel.pan = value;
+                    channel.panNode.pan.value = (value - 0.5) * 2;
+                }
+            }
+
+            updateMasterGain(value) {
+                this.masterGain.gain.value = value;
+            }
+
+            toggleMute(index) {
+                const channel = this.channels[index];
+                if (channel) {
+                    channel.muted = !channel.muted;
+                    if (this.isPlaying) {
+                        if (channel.muted && channel.source) {
+                            channel.source.stop();
+                            channel.source = null;
+                        } else if (!channel.muted && !channel.source) {
+                            const source = this.context.createBufferSource();
+                            source.buffer = channel.buffer;
+                            source.loop = true;
+                            source.connect(channel.gainNode);
+                            source.start(0, this.pauseTime || 0);
+                            channel.source = source;
+                        }
+                    }
+                    return channel.muted;
+                }
+            }
+
+            toggleSolo(index) {
+                const channel = this.channels[index];
+                if (channel) {
+                    channel.solo = !channel.solo;
+                    return channel.solo;
+                }
+            }
+
+            getChannel(index) {
+                return this.channels[index];
+            }
+        }
+
+        // ============================================
+        // State Management
+        // ============================================
+        const state = {
+            audioEngine: null,
+            selectedChannel: 0,
+            encoderMode: 'level',
+            localMicLevel: 0.5,
+            masterLevel: 0.8,
+            soloActive: false,
+            muteActive: false
+        };
+
+        // ============================================
+        // Knob Control System
+        // ============================================
+        class KnobController {
+            constructor(element, options = {}) {
+                this.element = element;
+                this.indicator = element.querySelector('.knob-indicator, .main-encoder-indicator');
+                this.value = options.initialValue || 0.5;
+                this.min = options.min || 0;
+                this.max = options.max || 1;
+                this.sensitivity = options.sensitivity || 0.01;
+                this.dragSensitivity = options.dragSensitivity || 0.005;
+                this.onChange = options.onChange || (() => { });
+                this.onClick = options.onClick || null;
+
+                this.isDragging = false;
+                this.hasDragged = false;
+                this.lastY = 0;
+                this.rotation = 0;
+                this.mouseDownY = 0;
+
+                this.setupListeners();
+                this.updateVisual();
+            }
+
+            setupListeners() {
+                // Mouse wheel for fine control (no click needed!)
+                this.element.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    const delta = e.deltaY > 0 ? -this.sensitivity : this.sensitivity;
+                    this.setValue(this.value + delta);
+                });
+
+                // Track mousedown position
+                this.element.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    this.isDragging = true;
+                    this.hasDragged = false;
+                    this.lastY = e.clientY;
+                    this.mouseDownY = e.clientY;
+                    this.element.classList.add('active');
+                    document.body.style.cursor = 'ns-resize';
+                });
+
+                // Detect drag movement
+                document.addEventListener('mousemove', (e) => {
+                    if (this.isDragging) {
+                        const deltaY = this.lastY - e.clientY;
+                        const totalMovement = Math.abs(e.clientY - this.mouseDownY);
+
+                        // If moved more than 3 pixels, consider it a drag
+                        if (totalMovement > 3) {
+                            this.hasDragged = true;
+                        }
+
+                        const change = deltaY * this.dragSensitivity;
+                        this.setValue(this.value + change);
+                        this.lastY = e.clientY;
+                    }
+                });
+
+                // Handle mouseup
+                document.addEventListener('mouseup', (e) => {
+                    if (this.isDragging) {
+                        this.isDragging = false;
+                        this.element.classList.remove('active');
+                        document.body.style.cursor = 'default';
+
+                        // Only trigger click if user didn't drag
+                        if (!this.hasDragged && this.onClick) {
+                            this.onClick();
+                        }
+                    }
+                });
+            }
+
+            setValue(newValue) {
+                this.value = Math.max(this.min, Math.min(this.max, newValue));
+                this.updateVisual();
+                this.onChange(this.value);
+            }
+
+            updateVisual() {
+                const percent = (this.value - this.min) / (this.max - this.min);
+                this.rotation = (percent * 270) - 135;
+                if (this.indicator) {
+                    this.indicator.style.transform = `translateX(-50%) rotate(${this.rotation}deg)`;
+                }
+            }
+
+            getValue() {
+                return this.value;
+            }
+        }
+
+        // ============================================
+        // UI Functions
+        // ============================================
+        function formatGainDb(gain) {
+            if (gain === 0) return '-∞dB';
+            const db = 20 * Math.log10(gain);
+            return `${db > 0 ? '+' : ''}${db.toFixed(1)}dB`;
+        }
+
+        function updateDisplay() {
+            const channel = state.audioEngine.getChannel(state.selectedChannel);
+
+            document.getElementById('displayChannel').textContent = state.selectedChannel + 1;
+            document.getElementById('displayMode').textContent = state.encoderMode.toUpperCase();
+
+            if (channel) {
+                document.getElementById('channelName').textContent = channel.name;
+
+                const levelPercent = channel.gain * 100;
+                document.getElementById('levelBar').style.width = `${levelPercent}%`;
+                document.getElementById('peakMeter').style.height = `${levelPercent}%`;
+
+                const panPercent = Math.abs(channel.pan - 0.5) * 200;
+                document.getElementById('panBar').style.width = `${panPercent}%`;
+                if (channel.pan < 0.5) {
+                    document.getElementById('panBar').style.left = '0';
+                    document.getElementById('panBar').style.transform = 'none';
+                } else if (channel.pan > 0.5) {
+                    document.getElementById('panBar').style.left = 'auto';
+                    document.getElementById('panBar').style.right = '0';
+                    document.getElementById('panBar').style.transform = 'none';
+                } else {
+                    document.getElementById('panBar').style.left = '50%';
+                    document.getElementById('panBar').style.transform = 'translateX(-50%)';
+                }
+            } else {
+                document.getElementById('channelName').textContent = 'NO CHANNEL ASSIGNED';
+                document.getElementById('levelBar').style.width = '0%';
+                document.getElementById('peakMeter').style.height = '0%';
+                document.getElementById('panBar').style.width = '0%';
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function selectChannel(index) {
+            state.selectedChannel = index;
+
+            document.querySelectorAll('.channel-key').forEach((key, i) => {
+                key.classList.toggle('active', i === index);
+            });
+
+            updateDisplay();
+        }
+
+        function toggleSolo() {
+            const channel = state.audioEngine.getChannel(state.selectedChannel);
+            if (channel) {
+                state.soloActive = state.audioEngine.toggleSolo(state.selectedChannel);
+                document.getElementById('soloBtn').classList.toggle('active', state.soloActive);
+                showNotification(state.soloActive ? 'Solo ON' : 'Solo OFF');
+            }
+        }
+
+        function toggleMute() {
+            const channel = state.audioEngine.getChannel(state.selectedChannel);
+            if (channel) {
+                state.muteActive = state.audioEngine.toggleMute(state.selectedChannel);
+                document.getElementById('muteBtn').classList.toggle('active', state.muteActive);
+                showNotification(state.muteActive ? 'Mute ON' : 'Mute OFF');
+            }
+        }
+
+        function togglePlayback() {
+            const playBtn = document.getElementById('playBtn');
+            if (state.audioEngine.isPlaying) {
+                state.audioEngine.pause();
+                playBtn.textContent = '▶';
+                playBtn.classList.remove('active');
+            } else {
+                state.audioEngine.play();
+                playBtn.textContent = '⏸';
+                playBtn.classList.add('active');
+            }
+        }
+
+        function stopPlayback() {
+            state.audioEngine.stop();
+            const playBtn = document.getElementById('playBtn');
+            playBtn.textContent = '▶';
+            playBtn.classList.remove('active');
+        }
+
+        function toggleHelp() {
+            document.getElementById('helpPanel').classList.toggle('open');
+        }
+
+        // ============================================
+        // Initialization
+        // ============================================
+        async function init() {
+            // Initialize audio engine
+            state.audioEngine = new AudioEngine();
+            await state.audioEngine.initialize();
+
+            // Create channel keys
+            const row1 = document.getElementById('channelRow1');
+            const row2 = document.getElementById('channelRow2');
+
+            for (let i = 0; i < 8; i++) {
+                const key = document.createElement('button');
+                key.className = 'channel-key';
+                key.textContent = i + 1;
+                key.onclick = () => selectChannel(i);
+                row1.appendChild(key);
+            }
+
+            for (let i = 8; i < 16; i++) {
+                const key = document.createElement('button');
+                key.className = 'channel-key';
+                key.textContent = i + 1;
+                key.onclick = () => selectChannel(i);
+                row2.appendChild(key);
+            }
+
+            // Load preloaded tracks
+            const loadingProgress = document.getElementById('loadingProgress');
+            let loaded = 0;
+
+            for (let i = 0; i < PRAISE_TRACKS.length; i++) {
+                const trackPath = TRACKS_BASE_PATH + PRAISE_TRACKS[i];
+                const channel = await state.audioEngine.loadAudioFromURL(trackPath, PRAISE_TRACKS[i], i);
+
+                if (channel) {
+                    loaded++;
+                    const keys = document.querySelectorAll('.channel-key');
+                    keys[i].classList.add('has-audio');
+                    loadingProgress.textContent = `${loaded} / 16 channels`;
+                }
+            }
+
+            // Hide loading overlay
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').classList.add('hidden');
+                showNotification(`Loaded ${loaded} tracks - Ready to mix!`);
+            }, 500);
+
+            // Select first channel
+            selectChannel(0);
+
+            // Setup knobs
+            const localMicKnob = new KnobController(document.getElementById('localMicKnob'), {
+                initialValue: 0.5,
+                onChange: (value) => {
+                    state.localMicLevel = value;
+                    document.getElementById('localMicValue').textContent = `${Math.round(value * 100)}%`;
+                }
+            });
+
+            const masterKnob = new KnobController(document.getElementById('masterKnob'), {
+                initialValue: 1.0,
+                onChange: (value) => {
+                    state.masterLevel = value;
+                    state.audioEngine.updateMasterGain(value);
+                    document.getElementById('masterValue').textContent = formatGainDb(value);
+                }
+            });
+
+            const mainEncoderKnob = new KnobController(document.getElementById('mainEncoder'), {
+                initialValue: 1.0,
+                sensitivity: 0.015,
+                dragSensitivity: 0.008,
+                onChange: (value) => {
+                    const channel = state.audioEngine.getChannel(state.selectedChannel);
+                    if (channel) {
+                        if (state.encoderMode === 'level') {
+                            state.audioEngine.updateChannelGain(state.selectedChannel, value);
+                        } else {
+                            state.audioEngine.updateChannelPan(state.selectedChannel, value);
+                        }
+                        updateDisplay();
+                    }
+                },
+                onClick: () => {
+                    state.encoderMode = state.encoderMode === 'level' ? 'pan' : 'level';
+                    const channel = state.audioEngine.getChannel(state.selectedChannel);
+                    if (channel) {
+                        const newValue = state.encoderMode === 'level' ? channel.gain : channel.pan;
+                        mainEncoderKnob.setValue(newValue);
+                    }
+                    updateDisplay();
+                    showNotification(`Mode: ${state.encoderMode.toUpperCase()}`);
+                }
+            });
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+
+</html>

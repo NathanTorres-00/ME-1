@@ -1,0 +1,8 @@
+.DS_Store
+*.log
+node_modules/
+.vscode/
+.idea/
+
+# Large files that exceed GitHub's 100MB limit
+Praise-CAN YOU IMAGINE--A-127.00bpm/Praise-CAN YOU IMAGINE--A-127.00bpm.zip
